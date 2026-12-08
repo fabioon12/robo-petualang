@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robo-Petualang: Misi Algoritma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Google: Space Grotesk & Plus Jakarta Sans untuk nuansa futuristik & ramah remaja -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --panel-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-tech {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Animasi Robot & Elemen Grid */
+        .robot-entity {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.35s ease, left 0.35s ease;
+            z-index: 20;
+        }
+
+        .battery-pulse {
+            animation: floatPulse 2s infinite ease-in-out;
+        }
+
+        @keyframes floatPulse {
+            0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.6)); }
+            50% { transform: translateY(-4px) scale(1.1); filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.9)); }
+        }
+
+        /* Animasi Shake saat Tabrakan */
+        .shake-anim {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+
+        /* Styling Blok Kode */
+        .code-block {
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .code-block:active {
+            transform: scale(0.96);
+        }
+        
+        /* Highlight blok yang sedang dijalankan */
+        .executing-block {
+            ring: 3px solid #facc15;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.8);
+            transform: scale(1.03);
+            border-color: #facc15 !important;
+        }
+
+        /* Custom Scrollbar untuk Antrean Kode */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Efek Grid Lantai Sci-Fi */
+        .grid-tile {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between">
+
+    <!-- HEADER / NAVBAR -->
+    <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-700/60 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo & Judul -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/30">
+                    <i class="fa-solid fa-robot text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
+                        ROBO-PETUALANG
+                    </h1>
+                    <span class="text-xs font-medium text-sky-400">Misi Algoritma • Informatika SMP</span>
+                </div>
+            </div>
+
+            <!-- Navigasi Level -->
+            <div class="flex items-center gap-1.5 sm:gap-2 bg-slate-800/90 p-1.5 rounded-xl border border-slate-700" id="level-selector">
+                <!-- Tombol level dirender lewat JS -->
+            </div>
+
+            <!-- Tombol Materi & Suara -->
+            <div class="flex items-center gap-2">
+                <button onclick="openTheoryModal()" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/40 border border-indigo-500/50 text-indigo-300 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden sm:inline">Materi Level</span>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center justify-center transition" title="Suara Efek">
+                    <i class="fa-solid fa-volume-high" id="sound-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- KOLOM KIRI: AREA PERMAINAN (PETA ROBOT & STATUS) -->
+        <section class="lg:col-span-6 flex flex-col gap-4">
+            <!-- Card Info Level & Target Bintang -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div>
+                        <span id="level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-400 border border-sky-500/30">
+                            LEVEL 1
+                        </span>
+                        <h2 id="level-title" class="text-lg sm:text-xl font-bold text-white mt-1">Langkah Pertama</h2>
+                    </div>
+                    <!-- Target Efisiensi Blok -->
+                    <div class="bg-slate-900/90 px-3 py-2 rounded-xl border border-slate-700 text-right">
+                        <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Target Bintang 3</div>
+                        <div class="text-sm font-bold text-amber-400">
+                            Maksimal <span id="optimal-blocks-text" class="text-white text-base">3</span> Blok
+                        </div>
+                    </div>
+                </div>
+                <p id="level-desc" class="text-sm text-slate-300 leading-relaxed">
+                    Susun urutan perintah agar robot berjalan menuju Baterai Energi.
+                </p>
+            </div>
+
+            <!-- Arena Grid Peta -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-6 shadow-2xl flex flex-col items-center justify-center relative">
+                <!-- Indikator Kunci (Khusus Level dengan Kunci/Pintu) -->
+                <div id="inventory-bar" class="hidden w-full mb-3 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 flex items-center justify-between text-xs">
+                    <span class="text-slate-400 font-semibold">Status Sensor & Item:</span>
+                    <div class="flex items-center gap-3">
+                        <span id="key-status" class="flex items-center gap-1.5 text-slate-500 font-bold">
+                            <i class="fa-solid fa-key"></i> Kunci: Belum Ada
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Container Grid Dinamis -->
+                <div id="grid-container" class="relative w-full max-w-[400px] aspect-square bg-slate-950 p-2 rounded-2xl border-2 border-slate-700 shadow-inner">
+                    <!-- Sel Grid dan Robot akan dirender oleh JS di sini -->
+                </div>
+
+                <!-- Legenda Simbol Peta -->
+                <div class="flex flex-wrap justify-center gap-4 mt-4 text-xs text-slate-400">
+                    <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-sky-400 inline-block"></span> Robo</div>
+                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-amber-400"></i> Target</div>
+                    <div class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Jurang/Rintangan</div>
+                    <div class="flex items-center gap-1.5" id="legend-key" style="display:none;"><i class="fa-solid fa-key text-yellow-400"></i> Kunci Akses</div>
+                </div>
+            </div>
+
+            <!-- Panel Console / Debugging Real-Time -->
+            <div id="debug-console" class="bg-slate-900 border border-slate-700 rounded-2xl p-3.5 shadow-lg flex items-start gap-3">
+                <div id="debug-icon-box" class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-terminal"></i>
+                </div>
+                <div class="flex-grow">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Log Eksekusi & Debugging</span>
+                        <span id="step-counter" class="text-xs font-mono text-slate-500">Langkah: 0</span>
+                    </div>
+                    <p id="debug-message" class="text-sm text-slate-200 mt-0.5 font-medium">
+                        Siap menerima algoritma! Klik blok perintah di panel kanan untuk menyusun kode.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- KOLOM KANAN: WORKSPACE BLOK KODE & KONTROL -->
+        <section class="lg:col-span-6 flex flex-col gap-4">
+            
+            <!-- Palet Blok Perintah yang Tersedia -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                        <i class="fa-solid fa-cubes text-purple-400"></i> Blok Instruksi Tersedia
+                    </h3>
+                    <span class="text-xs text-slate-400">Ketuk blok untuk menambahkan</span>
+                </div>
+                
+                <!-- Grid Tombol Blok Instruksi -->
+                <div id="available-blocks" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <!-- Dirender dinamis sesuai fitur level -->
+                </div>
+            </div>
+
+            <!-- Area Antrean Algoritma (Program Workspace) -->
+            <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 shadow-xl flex flex-col flex-grow">
+                <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/80">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-code text-emerald-400"></i> Susunan Algoritma Kamu
+                        </h3>
+                        <p class="text-xs text-slate-400">Robot menjalankan perintah secara berurutan dari atas ke bawah.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400">
+                            Total: <span id="block-count">0</span> Blok
+                        </span>
+                        <button onclick="clearWorkspace()" id="btn-clear" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-semibold transition" title="Hapus Semua Blok">
+                            <i class="fa-solid fa-trash-can"></i> Hapus
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daftar Blok yang Dipilih Pemain -->
+                <div id="workspace-list" class="min-h-[240px] max-h-[340px] overflow-y-auto bg-slate-950/60 rounded-xl p-3 border border-slate-700/60 flex flex-col gap-2">
+                    <!-- Placeholder jika kosong -->
+                    <div id="empty-workspace-msg" class="h-full min-h-[210px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
+                        <i class="fa-solid fa-arrow-pointer text-2xl mb-2 text-slate-600"></i>
+                        <p class="text-sm font-medium">Belum ada blok algoritma.</p>
+                        <p class="text-xs mt-1">Pilih blok instruksi di atas untuk mulai memprogram Robo!</p>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi Eksekusi -->
+                <div class="grid grid-cols-3 gap-2.5 mt-4">
+                    <button id="btn-run" onclick="runProgram(false)" class="col-span-3 sm:col-span-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-play"></i> JALANKAN
+                    </button>
+                    <button id="btn-step" onclick="stepProgram()" class="col-span-2 sm:col-span-1 py-3 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-forward-step"></i> LANGKAH (STEP)
+                    </button>
+                    <button id="btn-reset" onclick="resetSimulation()" class="col-span-1 py-3 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-left"></i> RESET
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL 1: KARTU KONSEP ALGORITMA (MATERI EDUKATIF SEBELUM LEVEL) -->
+    <div id="theory-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 text-2xl">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <div>
+                    <span id="modal-concept-tag" class="text-xs font-bold uppercase tracking-wider text-indigo-400">Konsep Berpikir Komputasional</span>
+                    <h2 id="modal-concept-title" class="text-xl font-bold text-white">Apa itu Algoritma?</h2>
+                </div>
+            </div>
+            
+            <div id="modal-concept-body" class="space-y-3 text-sm text-slate-300 leading-relaxed bg-slate-800/60 p-4 rounded-2xl border border-slate-700/60">
+                <!-- Konten materi dinamis -->
+            </div>
+
+            <div class="mt-5 flex justify-end">
+                <button onclick="closeTheoryModal()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-sky-500/25 transition">
+                    Mengerti, Mulai Misi! <i class="fa-solid fa-rocket ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: LEVEL SELESAI & PENILAIAN BINTANG -->
+    <div id="win-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 text-3xl mb-3 border border-emerald-500/40">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white">Misi Berhasil!</h2>
+            <p id="win-subtitle" class="text-sm text-slate-300 mt-1">Algoritma kamu berhasil mengantarkan Robo ke tujuan.</p>
+
+            <!-- Tampilan Bintang -->
+            <div id="win-stars" class="flex justify-center gap-3 my-5 text-4xl">
+                <!-- Bintang dirender JS -->
+            </div>
+
+            <!-- Ringkasan Efisiensi -->
+            <div class="bg-slate-800/90 rounded-2xl p-4 border border-slate-700 mb-5 text-left space-y-2 text-sm">
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Blok Algoritma Digunakan:</span>
+                    <span id="win-used-blocks" class="font-bold text-white">3 Blok</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-slate-400">Target Optimal (Bintang 3):</span>
+                    <span id="win-optimal-blocks" class="font-bold text-amber-400">≤ 3 Blok</span>
+                </div>
+                <p id="win-feedback-tip" class="text-xs text-sky-300 pt-2 border-t border-slate-700/80">
+                    Luar biasa! Algoritma kamu sangat ringkas dan efisien.
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button onclick="retryForBetterScore()" class="flex-1 py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm transition">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Level
+                </button>
+                <button id="btn-next-level" onclick="nextLevel()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition">
+                    Level Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. SISTEM AUDIO SINTETIS (WEB AUDIO API) - TANPA FILE EKSTERNAL
+         * ============================================================================
+         */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'step') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'turn') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(380, now);
+                    osc.frequency.exponentialRampToValueAtTime(320, now + 0.1);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'key') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(660, now);
+                    osc.frequency.setValueAtTime(880, now + 0.1);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'crash') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.linearRampToValueAtTime(65, now + 0.35);
+                    gain.gain.setValueAtTime(0.22, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'win') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.1);
+                        g.gain.setValueAtTime(0.18, now + idx * 0.1);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.25);
+                        o.start(now + idx * 0.1);
+                        o.stop(now + idx * 0.1 + 0.25);
+                    });
+                }
+            } catch (e) {
+                console.warn("Audio tidak didukung:", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-sky-400';
+                playSound('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-slate-500';
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. DATA KONFIGURASI 5 LEVEL & MATERI COMPUTATIONAL THINKING
+         * ============================================================================
+         * Kode Peta (Grid 5x5):
+         * 0 = Lantai Aman
+         * 1 = Tembok / Jurang Rintangan
+         * 2 = Target (Baterai Energi)
+         * 3 = Kunci Akses (Level 4)
+         * 4 = Pintu Terkunci (Level 4 - butuh kunci agar bisa dilewati)
+         * 
+         * Arah Robot (dir): 0 = Atas (Utara), 1 = Kanan (Timur), 2 = Bawah (Selatan), 3 = Kiri (Barat)
+         */
+        const LEVELS = [
+            {
+                id: 1,
+                title: "Sekuensial Dasar",
+                badge: "LEVEL 1 • SEKUENSIAL",
+                desc: "Arahkan Robo menuju Baterai Energi. Ingat, setiap langkah dijalankan berurutan dari atas ke bawah!",
+                optimalBlocks: 4,
+                gridSize: 5,
+                start: { x: 0, y: 2, dir: 1 }, // Menghadap Kanan
+                map: [
+                    [1, 1, 1, 1, 1],
+                    [1, 0, 0, 0, 1],
+                    [0, 0, 1, 2, 1],
+                    [1, 0, 0, 0, 1],
+                    [1, 1, 1, 1, 1]
+                ],
+                availableBlocks: ['MOVE', 'LEFT', 'RIGHT'],
+                theory: {
+                    tag: "Materi 1: Struktur Sekuensial (Berurutan)",
+                    title: "Algoritma & Urutan Langkah",
+                    content: `
+                        <p><strong>Algoritma</strong> adalah urutan langkah-langkah logis yang disusun secara sistematis untuk menyelesaikan suatu masalah.</p>
+                        <p>Dalam <strong>Struktur Sekuensial</strong>, komputer membaca instruksi satu per satu dari baris pertama hingga terakhir. Jika urutan tertukar—misalnya belok dulu sebelum maju—maka hasilnya akan salah!</p>
+                        <div class="p-3 rounded-xl bg-sky-950/60 border border-sky-800/60 text-sky-200 text-xs">
+                            <i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i> <strong>Tips Misi 1:</strong> Perhatikan arah hadap Robo saat ini (menghadap ke kanan). Hindari tembok di tengah!
+                        </div>
+                    `
+                }
+            },
+            {
+                id: 2,
+                title: "Navigasi Rintangan",
+                badge: "LEVEL 2 • OPTIMASI JALUR",
+                desc: "Banyak jurang berbahaya di depan! Temukan rute terpendek menuju Baterai dengan jumlah blok seminimal mungkin.",
+                optimalBlocks: 7,
+                gridSize: 5,
+                start: { x: 0, y: 4, dir: 0 }, // Menghadap Atas
+                map: [
+                    [1, 0, 0, 0, 2],
+                    [1, 0, 1, 1, 1],
+                    [0, 0, 0, 1, 1],
+                    [0, 1, 0, 0, 1],
+                    [0, 1, 1, 0, 1]
+                ],
+                availableBlocks: ['MOVE', 'LEFT', 'RIGHT'],
+                theory: {
+                    tag: "Materi 2: Dekomposisi & Efisiensi Algoritma",
+                    title: "Memilih Jalur Paling Efisien",
+                    content: `
+                        <p>Dalam Berpikir Komputasional, sering kali ada lebih dari satu cara untuk mencapai tujuan. Namun, programmer selalu mencari <strong>algoritma yang paling efisien</strong> (paling sedikit langkahnya).</p>
+                        <p>Pecahlah perjalanan Robo menjadi bagian-bagian kecil: <em>"Maju sampai pojok -> Belok kanan -> Maju lagi"</em>.</p>
+                        <div class="p-3 rounded-xl bg-sky-950/60 border border-sky-800/60 text-sky-200 text-xs">
+                            <i class="fa-solid fa-star text-amber-400 mr-1"></i> <strong>Tantangan Bintang 3:</strong> Selesaikan level ini hanya dengan <strong>7 blok</strong> atau kurang!
+                        </div>
+                    `
+                }
+            },
+            {
+                id: 3,
+                title: "Kekuatan Loop (Perulangan)",
+                badge: "LEVEL 3 • PERULANGAN (LOOP)",
+                desc: "Jalur lurus yang sangat panjang! Gunakan blok 'Ulangi 3x' atau 'Ulangi 4x' agar kodemu tetap singkat.",
+                optimalBlocks: 3,
+                gridSize: 5,
+                start: { x: 0, y: 4, dir: 0 }, // Menghadap Atas
+                map: [
+                    [0, 0, 0, 0, 2],
+                    [0, 1, 1, 1, 1],
+                    [0, 1, 1, 1, 1],
+                    [0, 1, 1, 1, 1],
+                    [0, 1, 1, 1, 1]
+                ],
+                availableBlocks: ['MOVE', 'LEFT', 'RIGHT', 'LOOP_4'],
+                theory: {
+                    tag: "Materi 3: Pengenalan Pola & Perulangan (Loop)",
+                    title: "Menghemat Kode dengan Loop",
+                    content: `
+                        <p>Saat melihat pola langkah yang sama dilakukan berkali-kali (seperti <em>Maju, Maju, Maju, Maju</em>), kita bisa meringkasnya menggunakan konsep <strong>Loop (Perulangan)</strong>.</p>
+                        <p>Blok <strong>Ulangi 4x [Maju]</strong> akan memerintahkan Robo maju sebanyak 4 kali hanya dengan memakai <strong>1 blok perintah</strong>!</p>
+                        <div class="p-3 rounded-xl bg-purple-950/60 border border-purple-800/60 text-purple-200 text-xs">
+                            <i class="fa-solid fa-repeat text-purple-400 mr-1"></i> <strong>Cara Pakai:</strong> Klik blok <em>Ulangi 4x</em> untuk membungkus perintah di dalamnya.
+                        </div>
+                    `
+                }
+            },
+            {
+                id: 4,
+                title: "Sensor & Percabangan (If)",
+                badge: "LEVEL 4 • PERCABANGAN (IF-ELSE)",
+                desc: "Ambil Kunci Akses untuk membuka gerbang, dan gunakan sensor 'Jika Depan Terhalang -> Belok Kanan'!",
+                optimalBlocks: 5,
+                gridSize: 5,
+                start: { x: 0, y: 0, dir: 1 }, // Menghadap Kanan
+                map: [
+                    [0, 0, 0, 3, 1],
+                    [1, 1, 1, 0, 1],
+                    [1, 2, 4, 0, 1],
+                    [1, 1, 1, 1, 1],
+                    [1, 1, 1, 1, 1]
+                ],
+                availableBlocks: ['MOVE', 'LEFT', 'RIGHT', 'LOOP_3', 'IF_BLOCKED_RIGHT'],
+                theory: {
+                    tag: "Materi 4: Logika Percabangan (Kondisional)",
+                    title: "Membuat Robot Berpikir dengan 'Jika (If)'",
+                    content: `
+                        <p><strong>Percabangan (Conditional)</strong> membuat program dapat mengambil keputusan berdasarkan kondisi tertentu di sekitarnya.</p>
+                        <p>Contoh: <strong>"JIKA di depan ada rintangan, MAKA belok kanan"</strong>. Selain itu, pintu gerbang (<i class="fa-solid fa-door-closed text-amber-400"></i>) hanya bisa dilewati jika Robo sudah menyentuh Kunci (<i class="fa-solid fa-key text-yellow-400"></i>).</p>
+                        <div class="p-3 rounded-xl bg-amber-950/60 border border-amber-800/60 text-amber-200 text-xs">
+                            <i class="fa-solid fa-microchip text-amber-400 mr-1"></i> <strong>Logika Sensor:</strong> Blok sensor memeriksa petak tepat di depan Robo sebelum melangkah.
+                        </div>
+                    `
+                }
+            },
+            {
+                id: 5,
+                title: "Tantangan Master Algoritma",
+                badge: "LEVEL 5 • TANTANGAN AKHIR",
+                desc: "Gabungkan seluruh kemampuanmu: Sekuensial, Perulangan (Loop), dan Sensor Percabangan untuk menaklukkan labirin terakhir!",
+                optimalBlocks: 5,
+                gridSize: 5,
+                start: { x: 0, y: 4, dir: 1 }, // Menghadap Kanan
+                map: [
+                    [2, 4, 0, 0, 0],
+                    [1, 1, 1, 1, 0],
+                    [1, 3, 0, 0, 0],
+                    [1, 1, 1, 1, 0],
+                    [0, 0, 0, 0, 0]
+                ],
+                availableBlocks: ['MOVE', 'LEFT', 'RIGHT', 'LOOP_3', 'LOOP_4', 'IF_BLOCKED_LEFT'],
+                theory: {
+                    tag: "Materi 5: Sintesis Algoritma Lengkap",
+                    title: "Ujian Akhir Misi Algoritma",
+                    content: `
+                        <p>Selamat telah mencapai level terakhir! Di sini kamu harus menggabungkan:</p>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                            <li><strong>Perulangan (Loop)</strong> untuk menempuh lorong panjang dengan hemat blok.</li>
+                            <li><strong>Percabangan (If)</strong> untuk berbelok otomatis saat bertemu dinding.</li>
+                            <li><strong>Urutan (Sekuensial)</strong> untuk mengambil kunci terlebih dahulu sebelum menuju gerbang tujuan.</li>
+                        </ul>
+                    `
+                }
+            }
+        ];
+
+        /**
+         * Definisi Tampilan & Metadata Setiap Tipe Blok Kode
+         */
+        const BLOCK_DEFINITIONS = {
+            MOVE: {
+                id: 'MOVE',
+                label: 'Maju 1 Langkah',
+                icon: 'fa-arrow-up',
+                color: 'bg-sky-600 hover:bg-sky-500 border-sky-400 text-white',
+                badgeBg: 'bg-sky-950/50'
+            },
+            LEFT: {
+                id: 'LEFT',
+                label: 'Belok Kiri (90°)',
+                icon: 'fa-rotate-left',
+                color: 'bg-indigo-600 hover:bg-indigo-500 border-indigo-400 text-white',
+                badgeBg: 'bg-indigo-950/50'
+            },
+            RIGHT: {
+                id: 'RIGHT',
+                label: 'Belok Kanan (90°)',
+                icon: 'fa-rotate-right',
+                color: 'bg-indigo-600 hover:bg-indigo-500 border-indigo-400 text-white',
+                badgeBg: 'bg-indigo-950/50'
+            },
+            LOOP_3: {
+                id: 'LOOP_3',
+                label: 'Ulangi 3x (Maju)',
+                icon: 'fa-repeat',
+                color: 'bg-purple-600 hover:bg-purple-500 border-purple-400 text-white',
+                badgeBg: 'bg-purple-950/50',
+                repeatCount: 3
+            },
+            LOOP_4: {
+                id: 'LOOP_4',
+                label: 'Ulangi 4x (Maju)',
+                icon: 'fa-repeat',
+                color: 'bg-purple-600 hover:bg-purple-500 border-purple-400 text-white',
+                badgeBg: 'bg-purple-950/50',
+                repeatCount: 4
+            },
+            IF_BLOCKED_RIGHT: {
+                id: 'IF_BLOCKED_RIGHT',
+                label: 'Jika Terhalang → Kanan',
+                icon: 'fa-code-branch',
+                color: 'bg-amber-600 hover:bg-amber-500 border-amber-400 text-white',
+                badgeBg: 'bg-amber-950/50'
+            },
+            IF_BLOCKED_LEFT: {
+                id: 'IF_BLOCKED_LEFT',
+                label: 'Jika Terhalang → Kiri',
+                icon: 'fa-code-branch',
+                color: 'bg-amber-600 hover:bg-amber-500 border-amber-400 text-white',
+                badgeBg: 'bg-amber-950/50'
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. STATE & VARIABEL GLOBAL PERMAINAN
+         * ============================================================================
+         */
+        let currentLevelIdx = 0;
+        let completedLevels = {}; // Menyimpan skor bintang per level { 0: 3, 1: 2, ... }
+        let userBlocks = []; // Array berisi string ID blok yang dipilih pemain
+        
+        // State Simulasi Robot
+        let robotState = { x: 0, y: 0, dir: 1, hasKey: false };
+        let currentMapState = [];
+        let isRunning = false;
+        let executionQueue = []; // Antrean instruksi atomik yang sudah diuraikan dari loop
+        let currentQueuePointer = 0;
+        let stepCount = 0;
+        let runTimer = null;
+
+        /**
+         * ============================================================================
+         * 4. INISIALISASI & RENDER UI
+         * ============================================================================
+         */
+        window.onload = function() {
+            renderLevelSelector();
+            loadLevel(0, true);
+        };
+
+        function renderLevelSelector() {
+            const container = document.getElementById('level-selector');
+            container.innerHTML = '';
+
+            LEVELS.forEach((lvl, idx) => {
+                const isCurrent = idx === currentLevelIdx;
+                const stars = completedLevels[idx] || 0;
+                
+                const btn = document.createElement('button');
+                btn.onclick = () => {
+                    if (isRunning) return;
+                    playSound('click');
+                    loadLevel(idx, true);
+                };
+                
+                let baseClass = "px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ";
+                if (isCurrent) {
+                    baseClass += "bg-sky-500 text-slate-950 shadow-md shadow-sky-500/30";
+                } else if (stars > 0) {
+                    baseClass += "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30";
+                } else {
+                    baseClass += "text-slate-400 hover:text-white hover:bg-slate-700/60";
+                }
+
+                btn.className = baseClass;
+                btn.innerHTML = `
+                    <span>L${lvl.id}</span>
+                    ${stars > 0 ? `<i class="fa-solid fa-star text-amber-400 text-[10px]"></i>` : ''}
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        function loadLevel(idx, showTheory = false) {
+            stopExecution();
+            currentLevelIdx = idx;
+            const lvl = LEVELS[idx];
+
+            // Update teks informasi level
+            document.getElementById('level-badge').textContent = lvl.badge;
+            document.getElementById('level-title').textContent = lvl.title;
+            document.getElementById('level-desc').textContent = lvl.desc;
+            document.getElementById('optimal-blocks-text').textContent = lvl.optimalBlocks;
+
+            // Tampilkan/sembunyikan legenda & bar inventaris kunci jika peta memiliki kunci (3)
+            const hasKeyMechanic = lvl.map.some(row => row.includes(3));
+            document.getElementById('inventory-bar').classList.toggle('hidden', !hasKeyMechanic);
+            document.getElementById('legend-key').style.display = hasKeyMechanic ? 'flex' : 'none';
+
+            // Kosongkan workspace saat ganti level
+            userBlocks = [];
+            renderLevelSelector();
+            renderAvailableBlocks();
+            renderWorkspace();
+            resetSimulation();
+
+            if (showTheory) {
+                openTheoryModal();
+            }
+        }
+
+        function renderAvailableBlocks() {
+            const lvl = LEVELS[currentLevelIdx];
+            const container = document.getElementById('available-blocks');
+            container.innerHTML = '';
+
+            lvl.availableBlocks.forEach(blockKey => {
+                const def = BLOCK_DEFINITIONS[blockKey];
+                const btn = document.createElement('button');
+                btn.onclick = () => addBlockToWorkspace(blockKey);
+                btn.className = `code-block p-2.5 rounded-xl border-b-4 font-bold text-xs flex items-center gap-2 text-left shadow-md cursor-pointer ${def.color}`;
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-lg ${def.badgeBg} flex items-center justify-center shrink-0">
+                        <i class="fa-solid ${def.icon}"></i>
+                    </span>
+                    <span class="leading-tight">${def.label}</span>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Manajemen Blok di Workspace Pemain
+         */
+        function addBlockToWorkspace(blockKey) {
+            if (isRunning) return;
+            if (userBlocks.length >= 20) {
+                updateDebugConsole("Maksimal 20 blok dalam satu algoritma! Coba ringkas kodemu.", "warning");
+                return;
+            }
+            playSound('click');
+            userBlocks.push(blockKey);
+            renderWorkspace();
+            resetSimulationStateOnly();
+        }
+
+        function removeBlockAt(index) {
+            if (isRunning) return;
+            playSound('click');
+            userBlocks.splice(index, 1);
+            renderWorkspace();
+            resetSimulationStateOnly();
+        }
+
+        function clearWorkspace() {
+            if (isRunning) return;
+            playSound('click');
+            userBlocks = [];
+            renderWorkspace();
+            resetSimulation();
+        }
+
+        function renderWorkspace(activeBlockIdx = -1) {
+            const container = document.getElementById('workspace-list');
+            document.getElementById('block-count').textContent = userBlocks.length;
+
+            if (userBlocks.length === 0) {
+                container.innerHTML = `
+                    <div id="empty-workspace-msg" class="h-full min-h-[210px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
+                        <i class="fa-solid fa-arrow-pointer text-2xl mb-2 text-slate-600"></i>
+                        <p class="text-sm font-medium">Belum ada blok algoritma.</p>
+                        <p class="text-xs mt-1">Pilih blok instruksi di atas untuk mulai memprogram Robo!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            userBlocks.forEach((blockKey, idx) => {
+                const def = BLOCK_DEFINITIONS[blockKey];
+                const isExecuting = idx === activeBlockIdx;
+
+                const item = document.createElement('div');
+                item.id = `ws-block-${idx}`;
+                item.className = `flex items-center justify-between px-3 py-2 rounded-xl border ${def.color} ${isExecuting ? 'executing-block' : 'border-opacity-60'} transition-all`;
+                
+                item.innerHTML = `
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xs font-mono opacity-75 w-5">${idx + 1}.</span>
+                        <span class="w-6 h-6 rounded-lg ${def.badgeBg} flex items-center justify-center text-xs">
+                            <i class="fa-solid ${def.icon}"></i>
+                        </span>
+                        <span class="text-xs sm:text-sm font-bold">${def.label}</span>
+                    </div>
+                    <button onclick="removeBlockAt(${idx})" class="w-7 h-7 rounded-lg bg-black/20 hover:bg-black/40 text-white/80 hover:text-white flex items-center justify-center text-xs transition cursor-pointer" title="Hapus Blok Ini">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+
+            // Auto-scroll ke blok yang sedang aktif saat berjalan
+            if (activeBlockIdx >= 0) {
+                const activeEl = document.getElementById(`ws-block-${activeBlockIdx}`);
+                if (activeEl) {
+                    activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. RENDER PETA GRID & ENTITAS ROBOT
+         * ============================================================================
+         */
+        function resetSimulation() {
+            stopExecution();
+            resetSimulationStateOnly();
+            updateDebugConsole("Siap menerima algoritma! Klik JALANKAN atau LANGKAH untuk menguji.", "info");
+        }
+
+        function resetSimulationStateOnly() {
+            const lvl = LEVELS[currentLevelIdx];
+            robotState = { ...lvl.start, hasKey: false };
+            currentMapState = lvl.map.map(row => [...row]);
+            executionQueue = [];
+            currentQueuePointer = 0;
+            stepCount = 0;
+            document.getElementById('step-counter').textContent = `Langkah: 0`;
+            updateKeyStatusUI();
+            renderWorkspace(-1);
+            renderGrid();
+        }
+
+        function updateKeyStatusUI() {
+            const keyEl = document.getElementById('key-status');
+            if (robotState.hasKey) {
+                keyEl.className = "flex items-center gap-1.5 text-yellow-400 font-bold";
+                keyEl.innerHTML = `<i class="fa-solid fa-key"></i> Kunci: Terambil!`;
+            } else {
+                keyEl.className = "flex items-center gap-1.5 text-slate-500 font-bold";
+                keyEl.innerHTML = `<i class="fa-solid fa-key"></i> Kunci: Belum Ada`;
+            }
+        }
+
+        function renderGrid() {
+            const lvl = LEVELS[currentLevelIdx];
+            const size = lvl.gridSize;
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+
+            // Wrapper Grid CSS
+            const gridEl = document.createElement('div');
+            gridEl.className = `grid grid-cols-5 grid-rows-5 gap-1.5 w-full h-full`;
+
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const cellVal = currentMapState[y][x];
+                    const cell = document.createElement('div');
+                    cell.className = "grid-tile rounded-xl border border-slate-800 flex items-center justify-center relative overflow-hidden";
+
+                    // Koordinat kecil di sudut untuk membantu visualisasi siswa
+                    const coord = document.createElement('span');
+                    coord.className = "absolute top-1 left-1.5 text-[9px] font-mono text-slate-600 select-none";
+                    coord.textContent = `${x},${y}`;
+                    cell.appendChild(coord);
+
+                    if (cellVal === 1) {
+                        // Tembok / Jurang Rintangan
+                        cell.className = "rounded-xl bg-rose-950/40 border border-rose-900/60 flex items-center justify-center relative";
+                        cell.innerHTML += `<i class="fa-solid fa-triangle-exclamation text-rose-500/80 text-xl sm:text-2xl"></i>`;
+                    } else if (cellVal === 2) {
+                        // Target Baterai Energi
+                        cell.innerHTML += `
+                            <div class="battery-pulse w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
+                                <i class="fa-solid fa-bolt text-amber-400 text-xl sm:text-2xl"></i>
+                            </div>
+                        `;
+                    } else if (cellVal === 3) {
+                        // Kunci Akses
+                        cell.innerHTML += `
+                            <div class="battery-pulse text-yellow-400 text-xl sm:text-2xl">
+                                <i class="fa-solid fa-key"></i>
+                            </div>
+                        `;
+                    } else if (cellVal === 4) {
+                        // Pintu Terkunci
+                        cell.className = "rounded-xl bg-amber-950/50 border-2 border-amber-600/70 flex items-center justify-center relative";
+                        cell.innerHTML += `<i class="fa-solid fa-door-closed text-amber-500 text-xl sm:text-2xl"></i>`;
+                    }
+
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            container.appendChild(gridEl);
+
+            // Render Entitas Robot di atas Grid menggunakan posisi persentase
+            const robotEl = document.createElement('div');
+            robotEl.id = 'robo-character';
+            robotEl.className = "robot-entity absolute w-[18%] h-[18%] flex items-center justify-center pointer-events-none";
+            
+            // Hitung posisi persentase berdasarkan grid 5x5
+            const leftPct = 2 + robotState.x * 19.6;
+            const topPct = 2 + robotState.y * 19.6;
+            const rotationDeg = robotState.dir * 90; // 0=0deg(Atas), 1=90deg(Kanan), 2=180deg(Bawah), 3=270deg(Kiri)
+
+            robotEl.style.left = `${leftPct}%`;
+            robotEl.style.top = `${topPct}%`;
+            robotEl.style.transform = `rotate(${rotationDeg}deg)`;
+
+            robotEl.innerHTML = `
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-b from-sky-400 to-blue-600 border-2 border-white shadow-lg shadow-sky-500/50 flex flex-col items-center justify-center relative">
+                    <!-- Indikator Arah Hadap (Panah/Visor di bagian atas robot) -->
+                    <div class="w-6 h-1.5 bg-amber-300 rounded-full mb-1 shadow-[0_0_6px_#fde047]"></div>
+                    <i class="fa-solid fa-robot text-white text-base sm:text-lg"></i>
+                </div>
+            `;
+
+            container.appendChild(robotEl);
+        }
+
+        /**
+         * ============================================================================
+         * 6. ENGINE EKSEKUSI ALGORITMA & DEBUGGING
+         * ============================================================================
+         */
+        function compileExecutionQueue() {
+            const queue = [];
+            userBlocks.forEach((blockKey, blockIdx) => {
+                const def = BLOCK_DEFINITIONS[blockKey];
+                if (blockKey === 'LOOP_3' || blockKey === 'LOOP_4') {
+                    // Uraikan blok perulangan menjadi langkah-langkah maju
+                    for (let r = 1; r <= def.repeatCount; r++) {
+                        queue.push({
+                            action: 'MOVE',
+                            sourceBlockIdx: blockIdx,
+                            label: `${def.label} (Iterasi ${r}/${def.repeatCount})`
+                        });
+                    }
+                } else {
+                    queue.push({
+                        action: blockKey,
+                        sourceBlockIdx: blockIdx,
+                        label: def.label
+                    });
+                }
+            });
+            return queue;
+        }
+
+        function runProgram() {
+            if (isRunning) return;
+            if (userBlocks.length === 0) {
+                updateDebugConsole("Workspace masih kosong! Tambahkan minimal 1 blok perintah terlebih dahulu.", "warning");
+                playSound('crash');
+                return;
+            }
+
+            resetSimulationStateOnly();
+            executionQueue = compileExecutionQueue();
+            currentQueuePointer = 0;
+            isRunning = true;
+            setControlsDisabled(true);
+
+            executeNextStepInQueue(true);
+        }
+
+        function stepProgram() {
+            if (isRunning) return;
+            if (userBlocks.length === 0) {
+                updateDebugConsole("Workspace masih kosong! Tambahkan blok perintah terlebih dahulu.", "warning");
+                return;
+            }
+
+            // Jika belum mulai atau sudah selesai sebelumnya, mulai dari awal
+            if (executionQueue.length === 0 || currentQueuePointer >= executionQueue.length) {
+                resetSimulationStateOnly();
+                executionQueue = compileExecutionQueue();
+                currentQueuePointer = 0;
+            }
+
+            executeNextStepInQueue(false);
+        }
+
+        function executeNextStepInQueue(autoContinue) {
+            if (currentQueuePointer >= executionQueue.length) {
+                // Semua blok selesai dijalankan, tetapi belum sampai target!
+                stopExecution();
+                const lvl = LEVELS[currentLevelIdx];
+                if (currentMapState[robotState.y][robotState.x] !== 2) {
+                    playSound('crash');
+                    updateDebugConsole("Debugging: Semua perintah selesai dijalankan, tetapi Robo belum mencapai Baterai Energi! Tambahkan atau perbaiki langkahmu.", "error");
+                }
+                return;
+            }
+
+            const instruction = executionQueue[currentQueuePointer];
+            renderWorkspace(instruction.sourceBlockIdx);
+            
+            stepCount++;
+            document.getElementById('step-counter').textContent = `Langkah: ${stepCount}`;
+
+            const result = applyRobotAction(instruction);
+            renderGrid();
+
+            if (result.status === 'CRASH') {
+                stopExecution();
+                playSound('crash');
+                const gridEl = document.getElementById('grid-container');
+                gridEl.classList.add('shake-anim');
+                setTimeout(() => gridEl.classList.remove('shake-anim'), 450);
+                updateDebugConsole(`Debugging Error (Blok #${instruction.sourceBlockIdx + 1}): ${result.message}`, "error");
+                return;
+            }
+
+            if (result.status === 'WIN') {
+                stopExecution();
+                playSound('win');
+                updateDebugConsole("Berhasil! Robo telah mencapai Baterai Energi dengan selamat!", "success");
+                setTimeout(() => showWinModal(), 450);
+                return;
+            }
+
+            // Langkah normal berhasil
+            updateDebugConsole(`Menjalankan Blok #${instruction.sourceBlockIdx + 1}: ${result.message}`, "info");
+            currentQueuePointer++;
+
+            if (autoContinue && isRunning) {
+                runTimer = setTimeout(() => {
+                    executeNextStepInQueue(true);
+                }, 480);
+            }
+        }
+
+        function applyRobotAction(instruction) {
+            const lvl = LEVELS[currentLevelIdx];
+            const size = lvl.gridSize;
+            const act = instruction.action;
+
+            // Helper untuk mengecek apakah koordinat di depan aman
+            const getNextCoord = (x, y, dir) => {
+                if (dir === 0) return { nx: x, ny: y - 1 }; // Atas
+                if (dir === 1) return { nx: x + 1, ny: y }; // Kanan
+                if (dir === 2) return { nx: x, ny: y + 1 }; // Bawah
+                if (dir === 3) return { nx: x - 1, ny: y }; // Kiri
+            };
+
+            const isTileBlocked = (nx, ny) => {
+                if (nx < 0 || nx >= size || ny < 0 || ny >= size) return true; // Luar batas peta
+                const tile = currentMapState[ny][nx];
+                if (tile === 1) return true; // Jurang/Tembok
+                if (tile === 4 && !robotState.hasKey) return true; // Pintu terkunci & belum punya kunci
+                return false;
+            };
+
+            if (act === 'LEFT') {
+                robotState.dir = (robotState.dir + 3) % 4;
+                playSound('turn');
+                return { status: 'OK', message: `${instruction.label} — Robo berputar ke kiri.` };
+            }
+
+            if (act === 'RIGHT') {
+                robotState.dir = (robotState.dir + 1) % 4;
+                playSound('turn');
+                return { status: 'OK', message: `${instruction.label} — Robo berputar ke kanan.` };
+            }
+
+            if (act === 'IF_BLOCKED_RIGHT') {
+                const { nx, ny } = getNextCoord(robotState.x, robotState.y, robotState.dir);
+                if (isTileBlocked(nx, ny)) {
+                    robotState.dir = (robotState.dir + 1) % 4;
+                    playSound('turn');
+                    return { status: 'OK', message: `Sensor mendeteksi rintangan di depan! Robo belok kanan.` };
+                } else {
+                    playSound('click');
+                    return { status: 'OK', message: `Sensor: Jalur depan aman, Robo tidak perlu berbelok.` };
+                }
+            }
+
+            if (act === 'IF_BLOCKED_LEFT') {
+                const { nx, ny } = getNextCoord(robotState.x, robotState.y, robotState.dir);
+                if (isTileBlocked(nx, ny)) {
+                    robotState.dir = (robotState.dir + 3) % 4;
+                    playSound('turn');
+                    return { status: 'OK', message: `Sensor mendeteksi rintangan di depan! Robo belok kiri.` };
+                } else {
+                    playSound('click');
+                    return { status: 'OK', message: `Sensor: Jalur depan aman, Robo tidak perlu berbelok.` };
+                }
+            }
+
+            if (act === 'MOVE') {
+                const { nx, ny } = getNextCoord(robotState.x, robotState.y, robotState.dir);
+                
+                // Cek tabrakan batas arena
+                if (nx < 0 || nx >= size || ny < 0 || ny >= size) {
+                    return { status: 'CRASH', message: "Robo menabrak batas dinding arena! Periksa kembali arah atau jumlah langkahmu." };
+                }
+
+                const targetTile = currentMapState[ny][nx];
+
+                // Cek jurang/rintangan
+                if (targetTile === 1) {
+                    return { status: 'CRASH', message: "Awas! Robo menabrak rintangan berbahaya. Coba belok sebelum petak ini." };
+                }
+
+                // Cek pintu terkunci
+                if (targetTile === 4 && !robotState.hasKey) {
+                    return { status: 'CRASH', message: "Gerbang terkunci! Robo harus mengambil Kunci Akses (ikon kunci) terlebih dahulu." };
+                }
+
+                // Pindahkan robot
+                robotState.x = nx;
+                robotState.y = ny;
+
+                // Cek jika mengambil kunci
+                if (targetTile === 3) {
+                    robotState.hasKey = true;
+                    currentMapState[ny][nx] = 0; // Kunci hilang dari lantai
+                    updateKeyStatusUI();
+                    playSound('key');
+                    return { status: 'OK', message: `${instruction.label} — Kunci Akses berhasil diambil!` };
+                }
+
+                // Cek jika membuka pintu
+                if (targetTile === 4 && robotState.hasKey) {
+                    currentMapState[ny][nx] = 0; // Pintu terbuka
+                    playSound('key');
+                    return { status: 'OK', message: `${instruction.label} — Gerbang berhasil dibuka dengan kunci!` };
+                }
+
+                // Cek jika sampai target baterai
+                if (targetTile === 2) {
+                    return { status: 'WIN', message: "Target tercapai!" };
+                }
+
+                playSound('step');
+                return { status: 'OK', message: `${instruction.label} — Posisi sekarang (${nx}, ${ny}).` };
+            }
+        }
+
+        function stopExecution() {
+            isRunning = false;
+            if (runTimer) {
+                clearTimeout(runTimer);
+                runTimer = null;
+            }
+            setControlsDisabled(false);
+        }
+
+        function setControlsDisabled(disabled) {
+            document.getElementById('btn-run').disabled = disabled;
+            document.getElementById('btn-clear').disabled = disabled;
+            document.getElementById('btn-run').classList.toggle('opacity-50', disabled);
+        }
+
+        /**
+         * ============================================================================
+         * 7. CONSOLE DEBUGGING & MODAL HANDLERS
+         * ============================================================================
+         */
+        function updateDebugConsole(msg, type = "info") {
+            const msgEl = document.getElementById('debug-message');
+            const iconBox = document.getElementById('debug-icon-box');
+            const consoleBox = document.getElementById('debug-console');
+
+            msgEl.textContent = msg;
+
+            if (type === 'error') {
+                consoleBox.className = "bg-rose-950/70 border border-rose-500/60 rounded-2xl p-3.5 shadow-lg flex items-start gap-3 transition-colors";
+                iconBox.className = "w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 mt-0.5";
+                iconBox.innerHTML = `<i class="fa-solid fa-bug"></i>`;
+                msgEl.className = "text-sm text-rose-200 mt-0.5 font-semibold";
+            } else if (type === 'success') {
+                consoleBox.className = "bg-emerald-950/70 border border-emerald-500/60 rounded-2xl p-3.5 shadow-lg flex items-start gap-3 transition-colors";
+                iconBox.className = "w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5";
+                iconBox.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+                msgEl.className = "text-sm text-emerald-200 mt-0.5 font-semibold";
+            } else if (type === 'warning') {
+                consoleBox.className = "bg-amber-950/70 border border-amber-500/60 rounded-2xl p-3.5 shadow-lg flex items-start gap-3 transition-colors";
+                iconBox.className = "w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5";
+                iconBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i>`;
+                msgEl.className = "text-sm text-amber-200 mt-0.5 font-medium";
+            } else {
+                consoleBox.className = "bg-slate-900 border border-slate-700 rounded-2xl p-3.5 shadow-lg flex items-start gap-3 transition-colors";
+                iconBox.className = "w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0 mt-0.5";
+                iconBox.innerHTML = `<i class="fa-solid fa-terminal"></i>`;
+                msgEl.className = "text-sm text-slate-200 mt-0.5 font-medium";
+            }
+        }
+
+        function openTheoryModal() {
+            const lvl = LEVELS[currentLevelIdx];
+            document.getElementById('modal-concept-tag').textContent = lvl.theory.tag;
+            document.getElementById('modal-concept-title').textContent = lvl.theory.title;
+            document.getElementById('modal-concept-body').innerHTML = lvl.theory.content;
+            document.getElementById('theory-modal').classList.remove('hidden');
+        }
+
+        function closeTheoryModal() {
+            playSound('click');
+            document.getElementById('theory-modal').classList.add('hidden');
+        }
+
+        function showWinModal() {
+            const lvl = LEVELS[currentLevelIdx];
+            const used = userBlocks.length;
+            const optimal = lvl.optimalBlocks;
+
+            // Hitung perolehan bintang berdasarkan efisiensi jumlah blok
+            let earnedStars = 1;
+            let feedbackTip = "Misi selesai! Coba ringkas lagi jumlah blokmu untuk meraih Bintang 3.";
+
+            if (used <= optimal) {
+                earnedStars = 3;
+                feedbackTip = "Sempurna! Algoritma kamu sangat efisien dan memenuhi standar optimal.";
+            } else if (used <= optimal + 2) {
+                earnedStars = 2;
+                feedbackTip = `Bagus! Kamu hanya selisih ${used - optimal} blok dari solusi paling optimal.`;
+            }
+
+            // Simpan skor tertinggi untuk level ini
+            if (!completedLevels[currentLevelIdx] || earnedStars > completedLevels[currentLevelIdx]) {
+                completedLevels[currentLevelIdx] = earnedStars;
+            }
+            renderLevelSelector();
+
+            // Render bintang di modal
+            const starsContainer = document.getElementById('win-stars');
+            starsContainer.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                const active = i <= earnedStars;
+                starsContainer.innerHTML += `
+                    <i class="fa-solid fa-star ${active ? 'text-amber-400 drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]' : 'text-slate-700'}"></i>
+                `;
+            }
+
+            document.getElementById('win-used-blocks').textContent = `${used} Blok`;
+            document.getElementById('win-optimal-blocks').textContent = `≤ ${optimal} Blok`;
+            document.getElementById('win-feedback-tip').textContent = feedbackTip;
+
+            const nextBtn = document.getElementById('btn-next-level');
+            if (currentLevelIdx >= LEVELS.length - 1) {
+                nextBtn.innerHTML = `Main dari Level 1 <i class="fa-solid fa-rotate ml-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `Level Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>`;
+            }
+
+            document.getElementById('win-modal').classList.remove('hidden');
+        }
+
+        function retryForBetterScore() {
+            playSound('click');
+            document.getElementById('win-modal').classList.add('hidden');
+            resetSimulation();
+        }
+
+        function nextLevel() {
+            playSound('click');
+            document.getElementById('win-modal').classList.add('hidden');
+            if (currentLevelIdx < LEVELS.length - 1) {
+                loadLevel(currentLevelIdx + 1, true);
+            } else {
+                loadLevel(0, true);
+            }
+        }
+    </script>
+</body>
+</html>
